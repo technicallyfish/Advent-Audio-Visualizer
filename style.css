@@ -18,13 +18,20 @@ html, body {
     min-height: 100vh;
 }
 
-canvas {
+#canvas {
     position: fixed;
     top: 0;
     left: 0;
     display: block;
     width: 100vw;
     height: 100vh;
+    z-index: 2;
     pointer-events: none;
     mix-blend-mode: multiply;
 } 
+
+.fish {
+    cursor: pointer;
+    z-index: 1;
+    user-select: none;
+}
