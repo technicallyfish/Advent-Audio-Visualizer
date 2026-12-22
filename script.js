@@ -282,18 +282,34 @@ function draw() { // define a function called 'draw'
     spawnTrash(canvasWidth, canvasHeight);
     spawnFish(canvasWidth, canvasHeight);
 
-    for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-        const height = (data[i] / 255) * canvasHeight;;
+    ctx.beginPath();
+    ctx.moveTo(0, canvasHeight);
 
-        //ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%, 0.5)`;
-        ctx.fillStyle = "#42a3b299";
-        ctx.fillRect(
+    for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
+        const height = (data[i] / 255) * canvasHeight;
+
+        ctx.lineTo(
             i * barWidth,
             canvasHeight - height,
-            barWidth, //- 1,
-            height
-        ); // create one bar!
+        );
     }
+
+    ctx.lineJoin = "round"
+    ctx.fillStyle = "#42a3b299";
+    ctx.fill();
+
+    // for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
+    //     const height = (data[i] / 255) * canvasHeight;
+
+    //     //ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%, 0.5)`;
+    //     ctx.fillStyle = "#42a3b299";
+    //     ctx.fillRect(
+    //         i * barWidth,
+    //         canvasHeight - height,
+    //         barWidth, //- 1,
+    //         height
+    //     ); // create one bar!
+    // }
     
     requestAnimationFrame(draw);
 }
