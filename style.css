@@ -30,7 +30,7 @@ html, body {
     mix-blend-mode: multiply;
 } 
 
-.fish {
+.fish, .trash {
     cursor: pointer;
     z-index: 1;
     user-select: none;

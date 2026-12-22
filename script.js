@@ -3,8 +3,11 @@ const audio = document.getElementById("audio"); // you play audio through this
 const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
 const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
 
-const scoreDisplay = document.getElementById("score");
-let score = 0;
+const scoreTrashDisplay = document.getElementById("good-score");
+let scoreTrash = 0;
+
+const scoreFishDisplay = document.getElementById("bad-score");
+let scoreFish = 0;
 
 let audioCtx; // lets us interact with the browser's audio
 let analyzer; // the audio analyzer!
@@ -25,7 +28,7 @@ resizeCanvas();
 const fishImage = new Image();
 fishImage.src = "flying_fish.png";
 
-const fishArray = Array.from({ length: 8 }, () => ({
+const fishArray = Array.from({ length: 10 }, () => ({
     x: Math.random() * window.innerWidth,
     speed: 1 + Math.random() * 2,
     depth: 0.3 + Math.random() * 0.5,
@@ -37,6 +40,23 @@ fishImage.onload = () => {
         fish.height = fishImage.naturalHeight * 0.5;
     }
 }
+
+const trashImage = new Image();
+trashImage.src = "trash.png";
+
+const trashArray = Array.from({ length: 10 }, () => ({
+    x: Math.random() * window.innerWidth,
+    speed: 1 + Math.random() * 2,
+    depth: 0.3 + Math.random() * 0.5,
+}));
+
+trashImage.onload = () => {
+    for (const trash of trashArray) {
+        trash.width = trashImage.naturalWidth * 0.5;
+        trash.height = trashImage.naturalHeight * 0.5;
+    }
+}
+
 
 file.onchange = () => { // makes the function run whenever you upload a file
     if (!file.files.length) return; // only run if a file was selected
@@ -97,6 +117,38 @@ function spawnFish(canvasWidth, canvasHeight) {
     }
 }
 
+function spawnTrash(canvasWidth, canvasHeight) {
+    const barWidth = canvasWidth / data.length
+
+    for (const trash of trashArray) {
+        if (trash.caught) continue;
+
+        trash.x += trash.speed;
+        if (trash.x > canvasWidth + 50) trash.x = -50;
+        
+        const barIndex = Math.max(0, Math.min(data.length - 1, Math.floor(trash.x / barWidth)));
+        const volume = data[barIndex] / 255;
+        const barHeight = volume * canvasHeight;
+
+        if (barHeight > 2) {
+            trash.y = canvasHeight - (barHeight * trash.depth);
+            trash.drawWidth = trash.width * (1 + volume * 0.8);
+            trash.drawHeight = trash.height * (1 + volume * 0.5);
+            trash.visible = true;
+
+            ctx.drawImage(
+                trashImage,
+                trash.x - trash.drawWidth / 2,
+                trash.y - trash.drawHeight / 2,
+                trash.drawWidth,
+                trash.drawHeight
+            );
+        } else {
+            trash.visible = false;
+        }
+    }
+}
+
 window.addEventListener("click", (e) => {
     const mouseX = e.clientX;
     const mouseY = e.clientY;
@@ -114,8 +166,27 @@ window.addEventListener("click", (e) => {
             //     fish.x = -50;
             //     fish.caught = false;
             // }, 5000);
-            score++;
-            scoreDisplay.textContent = `Fish Caught: ${score} :[`;
+            scoreFish++;
+            scoreFishDisplay.textContent = `Fish Caught: ${scoreFish} :[`;
+            break;
+        }
+    }
+
+    for (let i = trashArray.length - 1; i >= 0; i--) {
+        const trash = trashArray[i];
+        if (trash.caught || (!trash.visible)) continue;
+
+        const catchX = Math.abs(mouseX - trash.x) <= trash.drawWidth / 2;
+        const catchY = Math.abs(mouseY - trash.y) <= trash.drawHeight / 2;
+        
+        if (catchX && catchY) {
+            trash.caught = true;
+            // setTimeout(() => {
+            //     trash.x = -50;
+            //     trash.caught = false;
+            // }, 5000);
+            scoreTrash++;
+            scoreTrashDisplay.textContent = `Trash Caught: ${scoreTrash}`;
             break;
         }
     }
@@ -125,12 +196,19 @@ window.addEventListener("mousemove", (e) => {
     const mouseX = e.clientX;
     const mouseY = e.clientY;
 
-    const hovering = fishArray.some(fish =>
+    const hoveringFish = fishArray.some(fish =>
         !fish.caught && fish.visible &&
         Math.abs(mouseX - fish.x) <= fish.drawWidth / 2 &&
         Math.abs(mouseY - fish.y) <= fish.drawHeight / 2
     );
-    document.body.style.cursor = hovering ? "pointer" : "default";
+
+    const hoveringTrash = trashArray.some(trash =>
+        !trash.caught && trash.visible &&
+        Math.abs(mouseX - trash.x) <= trash.drawWidth / 2 &&
+        Math.abs(mouseY - trash.y) <= trash.drawHeight / 2
+    );
+
+    document.body.style.cursor = (hoveringFish || hoveringTrash) ? "pointer" : "default";
 });
 
 function draw() { // define a function called 'draw'
@@ -143,6 +221,7 @@ function draw() { // define a function called 'draw'
 
     const barWidth = canvasWidth / data.length; // define a bar width
 
+    spawnTrash(canvasWidth, canvasHeight);
     spawnFish(canvasWidth, canvasHeight);
 
     for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
