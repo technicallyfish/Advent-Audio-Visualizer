@@ -8,12 +8,20 @@
 </head>
 <body>
     <h1>WELCOME TO MY AUDIO FISHUALIZER</h1>
-    <p id="good-score">Trash Caught: NONE</p>
-    <p id="bad-score">Fish Caught: NONE :D</p>
+    <p id="good-score" hidden>Trash Caught: NONE</p>
+    <p id="bad-score" hidden>Fish: :D</p>
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
     <br>
     <canvas id="canvas"></canvas>
+
+    <div id="end-screen" hidden>
+        <h2>YOUR STATS</h2>
+        <p id="final-good-score">Trash Caught:</p>
+        <p id="final-bad-score">Fish Caught:</p>
+        <p id="total-score">Total Score:</p>
+        <button id="play-again">Play Again</button>
+    </div>
 
     <script src="script.js"></script>
 </body>

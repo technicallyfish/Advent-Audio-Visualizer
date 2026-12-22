@@ -4,14 +4,23 @@ const canvas = document.getElementById("canvas"); // the tag we draw our visuali
 const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
 
 const scoreTrashDisplay = document.getElementById("good-score");
-let scoreTrash = 0;
-
 const scoreFishDisplay = document.getElementById("bad-score");
+let scoreTrash = 0;
 let scoreFish = 0;
+
+const scoreTrashFinalDisplay = document.getElementById("final-good-score");
+const scoreFishFinalDisplay = document.getElementById("final-bad-score");
+const scoreTotalDisplay = document.getElementById("total-score");
+
+const endScreen = document.getElementById("end-screen");
+const playAgain = document.getElementById("play-again");
 
 let audioCtx; // lets us interact with the browser's audio
 let analyzer; // the audio analyzer!
 let data; // frequency data
+
+let fishCount = 25;
+let trashCount = 1;
 
 function resizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
@@ -28,7 +37,7 @@ resizeCanvas();
 const fishImage = new Image();
 fishImage.src = "flying_fish.png";
 
-const fishArray = Array.from({ length: 10 }, () => ({
+const fishArray = Array.from({ length: fishCount }, () => ({
     x: Math.random() * window.innerWidth,
     speed: 1 + Math.random() * 2,
     depth: 0.3 + Math.random() * 0.5,
@@ -44,7 +53,7 @@ fishImage.onload = () => {
 const trashImage = new Image();
 trashImage.src = "trash.png";
 
-const trashArray = Array.from({ length: 10 }, () => ({
+const trashArray = Array.from({ length: trashCount }, () => ({ 
     x: Math.random() * window.innerWidth,
     speed: 1 + Math.random() * 2,
     depth: 0.3 + Math.random() * 0.5,
@@ -65,6 +74,8 @@ file.onchange = () => { // makes the function run whenever you upload a file
 };
 
 audio.onplay = () => { // upon playing the song
+    startGame();
+
     if (!audioCtx) { // make sure everything is only initialized once
         audioCtx = new AudioContext(); // if the browser-audio connection doesn't exist, create it!
 
@@ -153,6 +164,8 @@ window.addEventListener("click", (e) => {
     const mouseX = e.clientX;
     const mouseY = e.clientY;
 
+    if (!endScreen.hidden) return;
+
     for (let i = fishArray.length - 1; i >= 0; i--) {
         const fish = fishArray[i];
         if (fish.caught || (!fish.visible)) continue;
@@ -162,12 +175,8 @@ window.addEventListener("click", (e) => {
         
         if (catchX && catchY) {
             fish.caught = true;
-            // setTimeout(() => {
-            //     fish.x = -50;
-            //     fish.caught = false;
-            // }, 5000);
             scoreFish++;
-            scoreFishDisplay.textContent = `Fish Caught: ${scoreFish} :[`;
+            scoreFishDisplay.textContent = `Fish Remaining: ${fishCount - scoreFish} :[`;
             break;
         }
     }
@@ -181,12 +190,12 @@ window.addEventListener("click", (e) => {
         
         if (catchX && catchY) {
             trash.caught = true;
-            // setTimeout(() => {
-            //     trash.x = -50;
-            //     trash.caught = false;
-            // }, 5000);
             scoreTrash++;
-            scoreTrashDisplay.textContent = `Trash Caught: ${scoreTrash}`;
+            scoreTrashDisplay.textContent = `Trash Caught: ${scoreTrash}/${trashCount}`;
+            
+            if (scoreTrash >= trashArray.length) {
+                showEndScreen();
+            }
             break;
         }
     }
@@ -195,6 +204,11 @@ window.addEventListener("click", (e) => {
 window.addEventListener("mousemove", (e) => {
     const mouseX = e.clientX;
     const mouseY = e.clientY;
+
+    if (!endScreen.hidden) {
+        document.body.style.cursor = "default";
+        return;
+    }
 
     const hoveringFish = fishArray.some(fish =>
         !fish.caught && fish.visible &&
@@ -210,6 +224,50 @@ window.addEventListener("mousemove", (e) => {
 
     document.body.style.cursor = (hoveringFish || hoveringTrash) ? "pointer" : "default";
 });
+
+playAgain.onclick = () => {
+    // fishCount += 5;
+    trashCaught = scoreTrash;
+    trashCount *= 2;
+
+    scoreFish = 0;
+    scoreTrash = 0;
+
+    scoreTrashDisplay.textContent = `Trash Caught: 0/${trashCount}`;
+    scoreFishDisplay.textContent = `Fish: ${fishCount - scoreFish}`;
+    endScreen.hidden = true;
+    
+    fishArray.length = 0;
+    trashArray.length = 0;
+
+    for (let i = 0; i < (fishCount); i++) {
+        fishArray.push({
+            x: Math.random() * window.innerWidth,
+            speed: 1 + Math.random() * 2,
+            depth: 0.3 + Math.random() * 0.5,
+            width: fishImage.naturalWidth * 0.5,
+            height: fishImage.naturalHeight * 0.5
+        });
+    }
+
+    for (let i = 0; i < (trashCount); i++) {
+        trashArray.push({
+            x: Math.random() * window.innerWidth,
+            speed: 1 + Math.random() * 2,
+            depth: 0.3 + Math.random() * 0.5,
+            width: trashImage.naturalWidth * 0.5,
+            height: trashImage.naturalHeight * 0.5
+        });
+    }
+}
+
+function showEndScreen() {
+    endScreen.hidden = false;
+
+    scoreTrashFinalDisplay.textContent = `Trash Caught: ${scoreTrash}/${trashCount}`;
+    scoreFishFinalDisplay.textContent = `Fish Remaining: ${fishCount - scoreFish}/${fishCount}`;
+    scoreTotalDisplay.textContent = `Total Score: ${scoreTrash - scoreFish}/${trashCount}`;
+}
 
 function draw() { // define a function called 'draw'
     analyzer.getByteFrequencyData(data);
@@ -238,4 +296,12 @@ function draw() { // define a function called 'draw'
     }
     
     requestAnimationFrame(draw);
+}
+
+function startGame() {
+    scoreTrashDisplay.hidden = false;
+    scoreFishDisplay.hidden = false;
+
+    scoreTrashDisplay.textContent = `Trash Caught: 0/${trashCount}`;
+    scoreFishDisplay.textContent = `Fish: ${fishCount - scoreFish}`;
 }

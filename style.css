@@ -35,3 +35,15 @@ html, body {
     z-index: 1;
     user-select: none;
 }
+
+#end-screen {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 50px;
+    border-radius: 8px;
+    color: #2c3e5f;
+    background: white;
+    z-index: 10;
+}
