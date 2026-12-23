@@ -22,6 +22,20 @@ let data; // frequency data
 let fishCount = 25;
 let trashCount = 1;
 
+const fishImageCount = 4;
+const trashImageCount = 3;
+
+const fishImages = loadImages("fish", fishImageCount);
+const trashImages = loadImages("trash", trashImageCount);
+
+let fishArray = spawnStuff(fishCount, fishImages);
+let trashArray = spawnStuff(trashCount, trashImages);
+
+function siteHandler() {
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+}
+
 function resizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
 
@@ -31,39 +45,28 @@ function resizeCanvas() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-window.addEventListener("resize", resizeCanvas);
-resizeCanvas();
-
-const fishImage = new Image();
-fishImage.src = "flying_fish.png";
-
-const fishArray = Array.from({ length: fishCount }, () => ({
-    x: Math.random() * window.innerWidth,
-    speed: 1 + Math.random() * 2,
-    depth: 0.3 + Math.random() * 0.5,
-}));
-
-fishImage.onload = () => {
-    for (const fish of fishArray) {
-        fish.width = fishImage.naturalWidth * 0.5;
-        fish.height = fishImage.naturalHeight * 0.5;
+function loadImages(type, count) {
+    const images = [];
+    for (let i = 0; i < count; i++) {
+        const image = new Image();
+        image.src = `${type}${i}.png`;
+        images.push(image);
     }
+    return images;
 }
 
-const trashImage = new Image();
-trashImage.src = "trash.png";
-
-const trashArray = Array.from({ length: trashCount }, () => ({ 
-    x: Math.random() * window.innerWidth,
-    speed: 1 + Math.random() * 2,
-    depth: 0.3 + Math.random() * 0.5,
-}));
-
-trashImage.onload = () => {
-    for (const trash of trashArray) {
-        trash.width = trashImage.naturalWidth * 0.5;
-        trash.height = trashImage.naturalHeight * 0.5;
+function spawnStuff(count, imageSelection) {
+    const stuff = [];
+    for (let i = 0; i < count; i++) {
+        const randomIndex = Math.floor(Math.random() * imageSelection.length);
+        stuff.push({
+            image: imageSelection[randomIndex],
+            x: Math.random() * window.innerWidth,
+            speed: 1 + Math.random() * 2,
+            depth: 0.3 + Math.random() * 0.5,
+        })
     }
+    return stuff;
 }
 
 
@@ -111,12 +114,14 @@ function spawnFish(canvasWidth, canvasHeight) {
 
         if (barHeight > 2) {
             fish.y = canvasHeight - (barHeight * fish.depth);
+            fish.width = fish.image.naturalWidth * 0.5;
+            fish.height = fish.image.naturalHeight * 0.5;
             fish.drawWidth = fish.width * (1 + volume * 0.8);
             fish.drawHeight = fish.height * (1 + volume * 0.5);
             fish.visible = true;
 
             ctx.drawImage(
-                fishImage,
+                fish.image,
                 fish.x - fish.drawWidth / 2,
                 fish.y - fish.drawHeight / 2,
                 fish.drawWidth,
@@ -143,12 +148,14 @@ function spawnTrash(canvasWidth, canvasHeight) {
 
         if (barHeight > 2) {
             trash.y = canvasHeight - (barHeight * trash.depth);
+            trash.width = trash.image.naturalWidth * 0.5;
+            trash.height = trash.image.naturalHeight * 0.5;
             trash.drawWidth = trash.width * (1 + volume * 0.8);
             trash.drawHeight = trash.height * (1 + volume * 0.5);
             trash.visible = true;
 
             ctx.drawImage(
-                trashImage,
+                trash.image,
                 trash.x - trash.drawWidth / 2,
                 trash.y - trash.drawHeight / 2,
                 trash.drawWidth,
@@ -240,25 +247,8 @@ playAgain.onclick = () => {
     fishArray.length = 0;
     trashArray.length = 0;
 
-    for (let i = 0; i < (fishCount); i++) {
-        fishArray.push({
-            x: Math.random() * window.innerWidth,
-            speed: 1 + Math.random() * 2,
-            depth: 0.3 + Math.random() * 0.5,
-            width: fishImage.naturalWidth * 0.5,
-            height: fishImage.naturalHeight * 0.5
-        });
-    }
-
-    for (let i = 0; i < (trashCount); i++) {
-        trashArray.push({
-            x: Math.random() * window.innerWidth,
-            speed: 1 + Math.random() * 2,
-            depth: 0.3 + Math.random() * 0.5,
-            width: trashImage.naturalWidth * 0.5,
-            height: trashImage.naturalHeight * 0.5
-        });
-    }
+    fishArray = spawnStuff(fishCount, fishImages);
+    trashArray = spawnStuff(trashCount, trashImages);
 }
 
 function showEndScreen() {
@@ -321,3 +311,5 @@ function startGame() {
     scoreTrashDisplay.textContent = `Trash Caught: 0/${trashCount}`;
     scoreFishDisplay.textContent = `Fish: ${fishCount - scoreFish}`;
 }
+
+siteHandler();
