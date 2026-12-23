@@ -5,7 +5,7 @@ This is an audiovisualizer that doubles as a game where you clean up the trash i
 
 All the fish and trash assets were hand-drawn by me, and I made some music you can play using the bottom-right button :D
 
-### How to play:
+### How to play (INTENDED FOR PC):
 1. Click the button in the bottom right corner to load the preset track I made OR load your own track into the audio player
 2. Play the music
 3. Click on the trash among the audio waves
