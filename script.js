@@ -202,8 +202,9 @@ function spawnTrash(canvasWidth, canvasHeight) {
 }
 
 window.addEventListener("click", (e) => {
-    const mouseX = e.clientX;
-    const mouseY = e.clientY;
+    const box = canvas.getBoundingClientRect();
+    const mouseX = e.clientX - box.left;
+    const mouseY = e.clientY - box.top;
 
     if (!endScreen.hidden) return;
     if (scoreTrashDisplay.hidden || scoreFishDisplay.hidden) return;
@@ -244,8 +245,9 @@ window.addEventListener("click", (e) => {
 });
 
 window.addEventListener("mousemove", (e) => {
-    const mouseX = e.clientX;
-    const mouseY = e.clientY;
+    const box = canvas.getBoundingClientRect();
+    const mouseX = e.clientX - box.left;
+    const mouseY = e.clientY - box.top;
 
     if ((!endScreen.hidden) || (scoreTrashDisplay.hidden || scoreFishDisplay.hidden)) {
         document.body.style.cursor = "default";
