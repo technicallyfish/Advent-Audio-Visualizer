@@ -123,7 +123,7 @@ audio.onplay = () => { // upon playing the song
         analyzer.connect(audioCtx.destination); // send to your speakers
 
         analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
-        analyzer.smoothingTimeConstant = 0.8;
+        analyzer.smoothingTimeConstant = 0.9;
 
         data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
 
