@@ -49,6 +49,9 @@ const trashImages = loadImages("trash", trashImageCount);
 let fishArray = spawnStuff(fishCount, fishImages);
 let trashArray = spawnStuff(trashCount, trashImages);
 
+const uploadLabel = document.querySelector("#upload-button");
+const songNameDisplay = document.getElementById("song-name");
+
 function siteHandler() {
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
@@ -90,7 +93,17 @@ function spawnStuff(count, imageSelection) {
 file.onchange = () => { // makes the function run whenever you upload a file
     if (!file.files.length) return; // only run if a file was selected
 
+    const uploadedFile = file.files[0];
     audio.src = URL.createObjectURL(file.files[0]); // turn your audio into usable data for your script
+    uploadLabel.textContent = "Change Song";
+
+    formattedName = uploadedFile.name.replace(/\.[^/.]+$/, "");
+
+    if (formattedName.length > 30) {
+        songNameDisplay.textContent = (formattedName.slice(0, 30) + "...");
+    } else {
+        songNameDisplay.textContent = formattedName;
+    }
 };
 
 audio.onplay = () => { // upon playing the song

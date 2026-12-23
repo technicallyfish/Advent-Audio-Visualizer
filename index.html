@@ -7,12 +7,21 @@
     <title>Audio Fishualizer</title>
 </head>
 <body>
-    <h1>WELCOME TO MY AUDIO FISHUALIZER</h1>
+    <div id="box-ui">
+        <h1>WELCOME TO MY AUDIO FISHUALIZER</h1>
+        <div id="score-ui">
+            <p id="good-score" hidden>Trash Caught: NONE</p>
+            <p id="bad-score" hidden>Fish: :D</p>
+        </div>
+        <div class="audio-ui">
+            <label for="file" id="upload-button">Upload Audio</label>
+            <input type="file" id="file" accept="audio/*" hidden>
+            <p id="song-name">Nothing Playing</p>
+            <audio id="audio" controls></audio>
+        </div>
+    </div>
+
     <p id="vibe-status" hidden>Vibing :D (reload to play again)</p>
-    <p id="good-score" hidden>Trash Caught: NONE</p>
-    <p id="bad-score" hidden>Fish: :D</p>
-    <input type="file" id="file" accept="audio/*">
-    <audio id="audio" controls></audio>
     <br>
     <canvas id="canvas"></canvas>
 
