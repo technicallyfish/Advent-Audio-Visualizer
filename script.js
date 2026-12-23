@@ -201,7 +201,7 @@ function spawnTrash(canvasWidth, canvasHeight) {
     }
 }
 
-window.addEventListener("click", (e) => {
+window.addEventListener("pointerdown", (e) => {
     const box = canvas.getBoundingClientRect();
     const mouseX = e.clientX - box.left;
     const mouseY = e.clientY - box.top;

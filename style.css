@@ -26,7 +26,9 @@ html, body {
     width: 100vw;
     height: 100vh;
     z-index: 2;
+    cursor: pointer;
     pointer-events: none;
+    touch-action: none;
     mix-blend-mode: multiply;
 } 
 
