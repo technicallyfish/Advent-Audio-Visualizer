@@ -15,12 +15,30 @@ const scoreTotalDisplay = document.getElementById("total-score");
 const endScreen = document.getElementById("end-screen");
 const playAgain = document.getElementById("play-again");
 
+const winScreen = document.getElementById("win-screen");
+const vibe = document.getElementById("vibe");
+const restart = document.getElementById("restart");
+
+const vibeStatus = document.getElementById("vibe-status");
+
 let audioCtx; // lets us interact with the browser's audio
 let analyzer; // the audio analyzer!
 let data; // frequency data
 
 let fishCount = 25;
 let trashCount = 1;
+let trashCountMax = 16;
+
+const totalScoreTrashFinalDisplay = document.getElementById("total-final-good-score");
+const totalScoreFishFinalDisplay = document.getElementById("total-final-bad-score");
+const totalScoreTotalDisplay = document.getElementById("total-total-score");
+
+let totalTotalScore = 0;
+let totalFishScore = 0;
+let totalTrashScore = 0;
+
+let totalFishCount = 0;
+let totalTrashCount = 0;
 
 const fishImageCount = 4;
 const trashImageCount = 3;
@@ -68,7 +86,6 @@ function spawnStuff(count, imageSelection) {
     }
     return stuff;
 }
-
 
 file.onchange = () => { // makes the function run whenever you upload a file
     if (!file.files.length) return; // only run if a file was selected
@@ -172,6 +189,7 @@ window.addEventListener("click", (e) => {
     const mouseY = e.clientY;
 
     if (!endScreen.hidden) return;
+    if (scoreTrashDisplay.hidden || scoreFishDisplay.hidden) return;
 
     for (let i = fishArray.length - 1; i >= 0; i--) {
         const fish = fishArray[i];
@@ -212,7 +230,7 @@ window.addEventListener("mousemove", (e) => {
     const mouseX = e.clientX;
     const mouseY = e.clientY;
 
-    if (!endScreen.hidden) {
+    if ((!endScreen.hidden) || (scoreTrashDisplay.hidden || scoreFishDisplay.hidden)) {
         document.body.style.cursor = "default";
         return;
     }
@@ -234,8 +252,32 @@ window.addEventListener("mousemove", (e) => {
 
 playAgain.onclick = () => {
     // fishCount += 5;
-    trashCaught = scoreTrash;
-    trashCount *= 2;
+    let scoreTotal = scoreTrash - scoreFish;
+
+    // SCORE HISTORY TRACKER
+    totalTrashScore += scoreTrash;
+    totalFishScore += scoreFish;
+
+    totalFishCount += fishCount;
+    totalTrashCount += trashCount;
+
+    if (scoreTotal === scoreTrash) {
+        trashCount = Math.floor(trashCount / 2);
+    } else if (trashCount > 16 && scoreTotal < scoreTrash) {
+        trashCount += 0;
+    } else if (scoreTotal < (scoreTrash / 2)) {
+        trashCount *= 2;
+    } else if (trashCount >= 16) {
+        trashCount /= 2;
+    } else {
+        trashCount += 2;
+    }
+
+    if (trashCount > trashCountMax) {
+        trashCount = trashCountMax;
+    }
+    // trashCaught = scoreTrash;
+    // trashCount *= 2;
 
     scoreFish = 0;
     scoreTrash = 0;
@@ -249,14 +291,60 @@ playAgain.onclick = () => {
 
     fishArray = spawnStuff(fishCount, fishImages);
     trashArray = spawnStuff(trashCount, trashImages);
+
+    if (trashCount === 0) {
+        showWinScreen();
+    }
 }
 
 function showEndScreen() {
     endScreen.hidden = false;
 
+    netScore = Math.max(0, scoreTrash - scoreFish);
+    totalScore = Math.round((netScore / trashCount) * 10 * 10) / 10;
+
     scoreTrashFinalDisplay.textContent = `Trash Caught: ${scoreTrash}/${trashCount}`;
     scoreFishFinalDisplay.textContent = `Fish Remaining: ${fishCount - scoreFish}/${fishCount}`;
-    scoreTotalDisplay.textContent = `Total Score: ${scoreTrash - scoreFish}/${trashCount}`;
+    scoreTotalDisplay.textContent = `Total Score: ${totalScore}/10`;
+}
+
+vibe.onclick = () => {
+    winScreen.hidden = true;
+    scoreTrashDisplay.hidden = true;
+    scoreFishDisplay.hidden = true;
+    vibeStatus.hidden = false;
+}
+
+restart.onclick = () => {
+    winScreen.hidden = true;
+    
+    totalTotalScore = 0;
+    totalFishScore = 0;
+    totalTrashScore = 0;
+
+    totalFishCount = 0;
+    totalTrashCount = 0;
+
+    fishCount = 25;
+    trashCount = 1;
+    trashCountMax = 16;
+
+    scoreTrashDisplay.textContent = `Trash Caught: 0/${trashCount}`;
+    scoreFishDisplay.textContent = `Fish: ${fishCount - scoreFish}`;
+
+    fishArray = spawnStuff(fishCount, fishImages);
+    trashArray = spawnStuff(trashCount, trashImages);
+}
+
+function showWinScreen() {
+    winScreen.hidden = false;
+
+    totalNetScore = Math.max(0, totalTrashScore - totalFishScore);
+    totalTotalScore = Math.round((totalNetScore / totalTrashCount) * 10 * 10) / 10;
+
+    totalScoreTrashFinalDisplay.textContent = `Trash Caught: ${totalTrashScore}/${totalTrashCount}`;
+    totalScoreFishFinalDisplay.textContent = `Fish Accidently Caught: ${totalFishScore }/${totalFishCount}`;
+    totalScoreTotalDisplay.textContent = `Total Score: ${totalTotalScore}/10`;
 }
 
 function draw() { // define a function called 'draw'
@@ -305,6 +393,8 @@ function draw() { // define a function called 'draw'
 }
 
 function startGame() {
+    if (trashCount === 0) return;
+    
     scoreTrashDisplay.hidden = false;
     scoreFishDisplay.hidden = false;
 
