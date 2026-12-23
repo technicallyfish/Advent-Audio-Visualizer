@@ -95,6 +95,11 @@ h1 {
     background-color: #ece578;
 }
 
+#song-name {
+    max-width: 200px;
+    overflow-wrap: break-word; 
+}
+
 #audio {
     color: white;
 }
@@ -116,7 +121,6 @@ h1 {
     padding: 8px;
     border-radius: 8px;
     text-align: left;
-    z-index: 15;
     pointer-events: none;
 }
 
