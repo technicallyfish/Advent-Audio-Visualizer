@@ -52,6 +52,8 @@ let trashArray = spawnStuff(trashCount, trashImages);
 const uploadLabel = document.querySelector("#upload-button");
 const songNameDisplay = document.getElementById("song-name");
 
+const preset = document.getElementById("preset-button");
+
 function siteHandler() {
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
@@ -92,6 +94,8 @@ function spawnStuff(count, imageSelection) {
 
 file.onchange = () => { // makes the function run whenever you upload a file
     if (!file.files.length) return; // only run if a file was selected
+
+    audio.loop = false;
 
     const uploadedFile = file.files[0];
     audio.src = URL.createObjectURL(file.files[0]); // turn your audio into usable data for your script
@@ -358,6 +362,17 @@ function showWinScreen() {
     totalScoreTrashFinalDisplay.textContent = `Trash Caught: ${totalTrashScore}/${totalTrashCount}`;
     totalScoreFishFinalDisplay.textContent = `Fish Accidently Caught: ${totalFishScore }/${totalFishCount}`;
     totalScoreTotalDisplay.textContent = `Total Score: ${totalTotalScore}/10`;
+}
+
+preset.onclick = () => {
+    audio.src = "whimsy.wav";
+    audio.loop = true;
+
+    uploadLabel.textContent = "Change Song";
+
+    songNameDisplay.textContent = "Whimsy";
+    
+    audio.play()
 }
 
 function draw() { // define a function called 'draw'

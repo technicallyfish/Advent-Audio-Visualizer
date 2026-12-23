@@ -108,6 +108,7 @@ h1 {
 #box-ui {
     display: flex;
     justify-content: center;
+    padding-top: 32px;
 }
 
 #score-ui {
@@ -127,4 +128,19 @@ h1 {
 
 #score-ui p {
     margin: 0;
+}
+
+#preset-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 16px;
+    background-color: #ece578;
+    border-radius: 8px;
+    font-size: larger;
+    max-width: fit-content;
+}
+
+#preset-button:hover {
+    transform: scale(1.02);
 }
